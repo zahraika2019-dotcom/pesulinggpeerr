@@ -1,0 +1,6 @@
+{
+  "name": "PESULING — Peer Support Counseling",
+  "description": "Platform Peer Support Counseling sekolah berbasis cerita animasi EduStory, Bystander Simulator interaktif, dukungan teman sebaya, WhatsApp Guru BK, dan pengelolaan terpusat admin.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

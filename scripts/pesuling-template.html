@@ -1,0 +1,1375 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PESULING — Peer Support Counseling</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --canvas: #f6f8fb;
+      --surface: #ffffff;
+      --line: #e4eaf2;
+      --line-soft: #edf2f7;
+      --ink: #182230;
+      --muted: #526174;
+      --subtle: #64748b;
+      --teal: #0d9488;
+      --teal-deep: #0f766e;
+      --teal-soft: #ccfbf1;
+      --teal-bg: #f0fdfa;
+      --teal-border: #99f6e4;
+      --sky: #0284c7;
+      --sky-bg: #f0f9ff;
+      --sky-border: #bae6fd;
+      --rose-bg: #fff1f2;
+      --rose-border: #fecdd3;
+      --rose: #be123c;
+      --amber-bg: #fef3c7;
+      --amber: #92400e;
+      --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+      --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { font-family: var(--font-sans); scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+    h1, h2, h3, h4 {
+      margin: 0;
+      font-family: var(--font-display);
+      text-wrap: balance;
+    }
+    button, input, select, textarea { font: inherit; }
+    a { color: inherit; text-decoration: none; }
+    .hidden { display: none !important; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .font-mono { font-family: var(--font-mono); }
+
+    /* Exact PESULING animations */
+    @keyframes charFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(0.6deg); }
+    }
+    @keyframes charEnter {
+      0% { opacity: 0; transform: translateY(18px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0px) scale(1); }
+    }
+    @keyframes handWave {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(22deg); }
+      40% { transform: rotate(-10deg); }
+      60% { transform: rotate(18deg); }
+      80% { transform: rotate(-6deg); }
+    }
+    @keyframes softBlink {
+      0%, 90%, 100% { opacity: 0; transform: scaleY(0.1); }
+      94%, 96% { opacity: 0.9; transform: scaleY(1); }
+    }
+    @keyframes subtleTalk {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-2px) scale(1.02); }
+    }
+    @keyframes slideUp {
+      0% { opacity: 0; transform: translateY(10px); }
+      100% { opacity: 1; transform: translateY(0px); }
+    }
+    .animate-char-float { animation: charFloat 4.2s ease-in-out infinite; }
+    .animate-char-enter { animation: charEnter 0.65s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .animate-hand-wave { transform-origin: 70% 80%; animation: handWave 1.9s ease-in-out infinite; }
+    .animate-blink { animation: softBlink 4.8s ease-in-out infinite; }
+    .animate-talk { animation: subtleTalk 1.1s ease-in-out infinite; }
+    .animate-slide-up { animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+    /* Shared UI */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      overflow: hidden;
+    }
+    .card-pad { padding: 24px; }
+    .card-sm {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid #d4dee9;
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.16s, border-color 0.16s, transform 0.12s;
+    }
+    .btn:hover { background: var(--canvas); }
+    .btn-primary {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--teal-deep); }
+    .btn-soft {
+      background: var(--teal-bg);
+      border-color: var(--teal-border);
+      color: var(--teal-deep);
+    }
+    .btn-soft:hover { background: #ccfbf166; }
+    .btn-danger {
+      background: var(--surface);
+      border-color: var(--rose-border);
+      color: var(--rose);
+    }
+    .btn-danger:hover { background: var(--rose-bg); }
+    .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 10px; }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid #d4dee9;
+      background: #fafbfd;
+      font-size: 14px;
+      color: var(--ink);
+      outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.16);
+    }
+    label.field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .muted { color: var(--muted); }
+    .text-xs { font-size: 12px; }
+    .text-sm { font-size: 14px; }
+    .avatar-circle {
+      border-radius: 9999px;
+      object-fit: cover;
+      object-position: top;
+      border: 2px solid var(--line);
+      background: #f0f5f9;
+      flex-shrink: 0;
+    }
+
+    /* Login Page (Exact Match) */
+    .login-page { min-height: 100vh; display: flex; flex-direction: column; }
+    .login-header {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .brand-wordmark {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--teal-deep);
+      white-space: nowrap;
+    }
+    .login-main {
+      flex: 1;
+      width: 100%;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 16px 24px 40px;
+      display: flex;
+      align-items: center;
+    }
+    .login-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 32px;
+      align-items: stretch;
+    }
+    .login-left {
+      grid-column: span 6;
+      padding: 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .login-right {
+      grid-column: span 6;
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .companion-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      margin: 28px 0 22px;
+    }
+    .companion-btn {
+      background: transparent;
+      border: 0;
+      padding: 10px;
+      border-radius: 18px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      opacity: 0.68;
+      transition: all 0.2s ease;
+    }
+    .companion-btn:hover { opacity: 1; }
+    .companion-btn.active-female {
+      background: var(--teal-bg);
+      box-shadow: 0 0 0 1px var(--teal-border);
+      opacity: 1;
+    }
+    .companion-btn.active-male {
+      background: var(--sky-bg);
+      box-shadow: 0 0 0 1px var(--sky-border);
+      opacity: 1;
+    }
+    .char-halo {
+      position: relative;
+      border-radius: 9999px;
+      padding: 8px;
+      width: 148px;
+      height: 148px;
+      transition: width 0.2s, height 0.2s;
+    }
+    .companion-btn.active-female .char-halo,
+    .companion-btn.active-male .char-halo { width: 164px; height: 164px; }
+    .char-halo.female { background: linear-gradient(145deg, #ccfbf1 0%, #f0fdfa 55%, #ffe4e6 100%); }
+    .char-halo.male { background: linear-gradient(145deg, #e0f2fe 0%, #f0f9ff 55%, #ccfbf1 100%); }
+    .char-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      overflow: hidden;
+      border: 4px solid #fff;
+      box-shadow: 0 14px 30px -10px rgba(15, 118, 110, 0.22);
+      transition: transform 0.3s ease;
+    }
+    .char-frame img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+    .char-frame.react-user { transform: scale(1.03) rotate(-1deg); }
+    .char-frame.react-pass { transform: scale(0.98) translateY(3px); }
+    .blink-layer {
+      pointer-events: none;
+      position: absolute;
+      left: 0; right: 0; top: 40%; height: 8%;
+      display: flex;
+      justify-content: center;
+      gap: 14%;
+      opacity: 0;
+    }
+    .blink-lid { width: 14%; height: 100%; border-radius: 999px; background: rgba(245, 210, 190, 0.85); filter: blur(1px); }
+    .privacy-visor {
+      pointer-events: none;
+      position: absolute;
+      left: 0; right: 0; top: 34%;
+      display: flex;
+      justify-content: center;
+      opacity: 0;
+      transform: translateY(-10px);
+      transition: all 0.25s ease;
+    }
+    .privacy-visor.show { opacity: 1; transform: translateY(0); }
+    .privacy-chip {
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(15, 118, 110, 0.88);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 500;
+      backdrop-filter: blur(4px);
+    }
+    .wave-badge {
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--line);
+      box-shadow: 0 6px 14px rgba(24, 34, 48, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .courtyard-banner {
+      position: relative;
+      height: 116px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+    .courtyard-banner img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .courtyard-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(24, 34, 48, 0.78), rgba(24, 34, 48, 0.22), transparent);
+      display: flex;
+      align-items: flex-end;
+      padding: 14px 16px;
+      color: #fff;
+      font-size: 12px;
+    }
+
+    /* Authenticated App Shell */
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 256px;
+      flex-shrink: 0;
+      background: #fff;
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .sidebar-head { padding: 20px 24px; border-bottom: 1px solid var(--line-soft); }
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .nav-item {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-item:hover { background: var(--canvas); color: var(--ink); }
+    .nav-item.active { background: var(--teal-bg); color: var(--teal-deep); }
+    .sidebar-foot { padding: 16px; border-top: 1px solid var(--line-soft); display: flex; flex-direction: column; gap: 10px; }
+    .workspace { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .main-container {
+      flex: 1;
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 28px 32px 48px;
+    }
+
+    /* Grids */
+    .grid-12 { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; }
+    .col-span-4 { grid-column: span 4; }
+    .col-span-5 { grid-column: span 5; }
+    .col-span-6 { grid-column: span 6; }
+    .col-span-7 { grid-column: span 7; }
+    .col-span-8 { grid-column: span 8; }
+    .col-span-12 { grid-column: span 12; }
+    .grid-cards-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .grid-cards-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .grid-cards-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+
+    /* Theater Stage */
+    .theater-stage {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: var(--ink);
+      overflow: hidden;
+    }
+    .theater-stage img.backdrop {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 3.5s ease-out;
+    }
+    .theater-stage.playing img.backdrop { transform: scale(1.05); }
+    .theater-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(24,34,48,0.88), rgba(24,34,48,0.32), rgba(24,34,48,0.18));
+    }
+    .theater-top {
+      position: absolute;
+      top: 16px; left: 16px; right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .theater-badge {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(24,34,48,0.72);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 500;
+      backdrop-filter: blur(4px);
+    }
+    .theater-chars {
+      position: absolute;
+      left: 24px; right: 24px; bottom: 132px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 36px;
+    }
+    .theater-char-img {
+      width: 124px; height: 124px;
+      border-radius: 999px;
+      object-fit: cover;
+      object-position: top;
+      border: 4px solid #fff;
+      box-shadow: 0 18px 34px rgba(0,0,0,0.3);
+      background: #f0f5f9;
+    }
+    .theater-dialogue-wrap {
+      position: absolute;
+      left: 28px; right: 28px; bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .theater-dialogue {
+      width: 100%;
+      max-width: 780px;
+      background: rgba(255,255,255,0.96);
+      border-radius: 16px;
+      padding: 12px 18px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+    }
+    .theater-subtitle {
+      max-width: 680px;
+      background: rgba(24,34,48,0.78);
+      color: rgba(255,255,255,0.96);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      text-align: center;
+    }
+    .progress-track { width: 100%; height: 6px; border-radius: 999px; background: #edf2f7; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--teal); transition: width 0.25s ease; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid var(--line-soft); text-align: left; }
+    th { font-size: 12px; color: var(--muted); font-weight: 500; background: #fafbfd; }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .login-left, .login-right, .col-span-4, .col-span-5, .col-span-6, .col-span-7, .col-span-8 {
+        grid-column: span 12;
+      }
+      .grid-cards-3, .grid-cards-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .app-shell { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: static; border-right: 0; border-bottom: 1px solid var(--line); }
+      .sidebar-nav { flex-direction: row; overflow-x: auto; padding: 10px 12px; }
+      .nav-item { width: auto; }
+      .main-container { padding: 20px 16px 36px; }
+      .topbar { padding: 12px 16px; }
+      .theater-chars { bottom: 116px; gap: 18px; }
+      .theater-char-img { width: 84px; height: 84px; }
+    }
+    @media (max-width: 640px) {
+      .grid-cards-2, .grid-cards-3, .grid-cards-4 { grid-template-columns: 1fr; }
+      .login-left, .login-right { padding: 24px; }
+      .companion-row { gap: 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .animate-char-float, .animate-char-enter, .animate-hand-wave, .animate-blink, .animate-talk, .animate-slide-up { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- LOGIN VIEW (Exact Match with Real 3D Characters) -->
+  <div id="login-view" class="login-page">
+    <header class="login-header">
+      <div class="brand-wordmark">PESULING</div>
+      <div class="text-xs muted">SMP &amp; SMA Harmoni Nusantara</div>
+    </header>
+
+    <main class="login-main">
+      <div class="login-grid">
+        <section class="card login-left">
+          <div>
+            <p class="text-xs" style="color:var(--teal);font-weight:600;margin:0 0 8px;">
+              Ruang Aman · Anti-Bullying · Teman Sebaya
+            </p>
+            <h1 style="font-size:clamp(28px,3.2vw,38px);line-height:1.15;max-width:420px;">
+              Sekolah lebih hangat saat kita saling mendengar
+            </h1>
+            <p class="muted text-sm" style="margin:12px 0 0;max-width:420px;line-height:1.6;">
+              Ruang aman belajar empati, saling mendengarkan, dan mencegah perundungan di sekolah melalui EduStory, Bystander Simulator, Agen Peer Support, dan Guru BK.
+            </p>
+          </div>
+
+          <div>
+            <div class="companion-row">
+              <button type="button" id="pick-female" class="companion-btn active-female" onclick="selectLoginGender('female')">
+                <div class="char-halo female animate-char-enter">
+                  <div class="char-frame animate-char-float" id="frame-female">
+                    <img id="img-login-female" alt="Karakter 3D Perempuan Dinda" />
+                    <div class="blink-layer animate-blink"><span class="blink-lid"></span><span class="blink-lid"></span></div>
+                    <div class="privacy-visor" id="visor-female"><span class="privacy-chip">Mode Privasi</span></div>
+                  </div>
+                  <div class="wave-badge" id="wave-female">
+                    <svg viewBox="0 0 32 32" width="22" height="22" fill="none" class="animate-hand-wave">
+                      <path d="M11 19V9.5a2 2 0 1 1 4 0V15m0 0V7.5a2 2 0 1 1 4 0V15m0 0V9.5a2 2 0 1 1 4 0V17c0 5-3.4 9-8.5 9C10 26 7 22.8 7 18.5V14a2 2 0 1 1 4 0" stroke="#0D9488" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="#CCFBF1" />
+                    </svg>
+                  </div>
+                </div>
+                <span style="margin-top:8px;font-size:12px;font-weight:600;color:var(--ink);">Karakter Perempuan</span>
+              </button>
+
+              <button type="button" id="pick-male" class="companion-btn" onclick="selectLoginGender('male')">
+                <div class="char-halo male animate-char-enter">
+                  <div class="char-frame animate-char-float" id="frame-male" style="animation-delay:0.5s;">
+                    <img id="img-login-male" alt="Karakter 3D Laki-laki Raka" />
+                    <div class="blink-layer animate-blink"><span class="blink-lid"></span><span class="blink-lid"></span></div>
+                    <div class="privacy-visor" id="visor-male"><span class="privacy-chip">Mode Privasi</span></div>
+                  </div>
+                  <div class="wave-badge hidden" id="wave-male">
+                    <svg viewBox="0 0 32 32" width="22" height="22" fill="none" class="animate-hand-wave">
+                      <path d="M11 19V9.5a2 2 0 1 1 4 0V15m0 0V7.5a2 2 0 1 1 4 0V15m0 0V9.5a2 2 0 1 1 4 0V17c0 5-3.4 9-8.5 9C10 26 7 22.8 7 18.5V14a2 2 0 1 1 4 0" stroke="#0284C7" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="#E0F2FE" />
+                    </svg>
+                  </div>
+                </div>
+                <span style="margin-top:8px;font-size:12px;font-weight:600;color:var(--ink);">Karakter Laki-laki</span>
+              </button>
+            </div>
+            <p id="char-caption" class="text-xs muted" style="text-align:center;margin:0 0 22px;">
+              Hai, selamat datang kembali!
+            </p>
+          </div>
+
+          <div class="courtyard-banner">
+            <img id="img-login-courtyard" alt="Lingkungan sekolah yang ramah dan aman" />
+            <div class="courtyard-scrim">
+              12 cerita animasi EduStory · 15 skenario Bystander Simulator · Layanan Guru BK &amp; Agen
+            </div>
+          </div>
+        </section>
+
+        <section class="card login-right">
+          <div style="margin-bottom:22px;">
+            <h2 style="font-size:28px;margin-bottom:6px;">Masuk ke PESULING</h2>
+            <p class="text-sm muted" style="margin:0;">
+              Versi HTML mandiri dengan aset 3D asli tersemat. Pilih peran untuk menjelajahi seluruh fitur di VS Code / browser.
+            </p>
+          </div>
+
+          <form onsubmit="handleLogin(event)" style="display:flex;flex-direction:column;gap:16px;">
+            <div>
+              <label class="field-label" for="login-id">Username, NIS, atau Email</label>
+              <input
+                id="login-id"
+                class="input"
+                type="text"
+                required
+                value="raka.siswa"
+                placeholder="Contoh: raka.siswa atau NIS/email"
+                onfocus="setLoginReaction('user')"
+                oninput="setLoginReaction('user')"
+                onblur="setLoginReaction('idle')"
+              />
+            </div>
+
+            <div>
+              <label class="field-label" for="login-role">Peran Akun (Preview HTML)</label>
+              <select id="login-role" class="select">
+                <option value="siswa">Siswa</option>
+                <option value="calon_agen">Calon Agen</option>
+                <option value="agen">Agen Peer Support</option>
+                <option value="guru_bk">Guru BK</option>
+                <option value="admin">Administrator</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="field-label" for="login-pwd">Password</label>
+              <input
+                id="login-pwd"
+                class="input"
+                type="password"
+                placeholder="Masukkan password akun"
+                onfocus="setLoginReaction('pass')"
+                oninput="setLoginReaction('pass')"
+                onblur="setLoginReaction('idle')"
+              />
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width:100%;padding:12px;">
+              Masuk →
+            </button>
+
+            <div class="text-xs muted" style="padding-top:14px;border-top:1px solid var(--line-soft);line-height:1.6;">
+              Semua karakter 3D dan latar sekolah sudah tersemat langsung di dalam file HTML ini.
+              Untuk backend Express + hash password scrypt + upload MP4 nyata, jalankan project penuh di VS Code dengan <code>npm install &amp;&amp; npm run dev</code>.
+            </div>
+          </form>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- AUTHENTICATED SHELL -->
+  <div id="app-view" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <div class="brand-wordmark" style="cursor:pointer;" onclick="navigate('dashboard')">PESULING</div>
+        <div class="text-xs muted" style="margin-top:2px;">SMP &amp; SMA Harmoni Nusantara</div>
+      </div>
+      <nav class="sidebar-nav" id="sidebar-nav"></nav>
+      <div class="sidebar-foot">
+        <div style="display:flex;align-items:center;gap:10px;cursor:pointer;" onclick="navigate('profile')">
+          <img id="sidebar-avatar" class="avatar-circle" style="width:36px;height:36px;" alt="Profil" />
+          <div style="min-width:0;">
+            <div id="sidebar-user-name" style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Pengguna</div>
+            <div id="sidebar-user-role" class="text-xs muted">Siswa</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-danger btn-sm" style="width:100%;" onclick="logout()">Keluar</button>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <strong id="topbar-title" style="font-family:var(--font-display);font-size:16px;">Beranda</strong>
+        <div style="display:flex;align-items:center;gap:10px;cursor:pointer;" onclick="navigate('profile')">
+          <img id="topbar-avatar" class="avatar-circle" style="width:28px;height:28px;" alt="Avatar" />
+          <span id="topbar-user" class="text-xs" style="font-weight:500;">Pengguna</span>
+        </div>
+      </header>
+      <main class="main-container" id="main-content"></main>
+    </div>
+  </div>
+
+  <script>
+    // =======================================================================
+    // ASET 3D PASTEL ASLI (Disematkan langsung sebagai Base64 saat ekspor)
+    // =======================================================================
+    const ASSETS = {
+      female: "%%IMG_FEMALE%%",
+      male: "%%IMG_MALE%%",
+      courtyard: "%%IMG_COURTYARD%%",
+      classroom: "%%IMG_CLASSROOM%%",
+      digital: "%%IMG_DIGITAL%%",
+      counseling: "%%IMG_COUNSELING%%"
+    };
+
+    const EDUSTORIES = [
+      {
+        id: 'story-1', order: 1, title: 'Satu Candaan, Seribu Luka',
+        category: 'Bullying Verbal & Body Shaming', duration: '3:20', bg: 'classroom', mandatory: true, views: 128,
+        summary: 'Raka sering diejek karena bentuk tubuhnya. Dinda menyadari perubahan Raka dan mengajaknya berbicara serta meminta bantuan Guru BK.',
+        moral: 'Candaan yang menyakiti perasaan seseorang bukanlah humor. Empati dimulai ketika kita berhenti menormalisasi ejekan.',
+        points: ['Candaan tidak selalu menyenangkan bagi semua orang.', 'Body shaming termasuk perilaku yang dapat menyakiti orang lain.', 'Jangan menormalisasi ejekan dengan alasan bercanda.', 'Berikan dukungan kepada teman yang menjadi korban.'],
+        scenes: [
+          { title: 'Bel Istirahat di Kelas', bg: 'classroom', speaker: 'Raka', gender: 'male', dialogue: 'Lebih baik aku makan bekal di sini saja daripada lewat koridor nanti...', subtitle: 'Raka mulai memilih menyendiri karena takut kembali menjadi bahan ejekan.' },
+          { title: 'Candaan yang Melukai', bg: 'courtyard', speaker: 'Dimas', gender: 'male', secondary: { name: 'Raka', gender: 'male' }, dialogue: 'Eh, santai aja kali Rak! Kita cuma bercanda kok, jangan gampang baper.', subtitle: 'Ejekan tentang penampilan sering disembunyikan di balik kalimat "cuma bercanda".' },
+          { title: 'Perubahan yang Disadari', bg: 'classroom', speaker: 'Dinda', gender: 'female', dialogue: 'Dari kemarin Raka kelihatan murung banget. Aku coba sapa dia pelan-pelan deh.', subtitle: 'Peka terhadap perubahan perilaku teman adalah langkah awal membantu.' },
+          { title: 'Percakapan yang Aman', bg: 'courtyard', speaker: 'Dinda', gender: 'female', secondary: { name: 'Raka', gender: 'male' }, dialogue: 'Rak, kalau kamu mau cerita, aku siap dengerin tanpa nyalahin kamu.', subtitle: 'Mendengarkan dengan empati membantu korban merasa tidak sendirian.' },
+          { title: 'Raka Membuka Diri', bg: 'courtyard', speaker: 'Raka', gender: 'male', secondary: { name: 'Dinda', gender: 'female' }, dialogue: 'Sebenarnya aku capek dengar komentar soal badanku setiap hari.', subtitle: 'Perasaan sakit hati akibat body shaming adalah perasaan yang nyata.' },
+          { title: 'Langkah Menuju Ruang BK', bg: 'counseling', speaker: 'Pak Budi', gender: 'male', secondary: { name: 'Raka', gender: 'male' }, dialogue: 'Terima kasih sudah berani bercerita, Raka. Kamu berhak merasa aman di kelas.', subtitle: 'Meminta bantuan Guru BK menjaga keselamatan dan martabat bersama.' }
+        ],
+        quiz: { q: 'Mengapa mengejek bentuk tubuh tidak boleh dianggap sekadar candaan?', opts: ['Karena candaan sehat harus membuat kedua pihak nyaman', 'Karena bercanda hanya boleh di luar sekolah', 'Karena siswa tidak boleh tertawa'], correct: 0 }
+      },
+      {
+        id: 'story-2', order: 2, title: 'Viral dalam Satu Malam',
+        category: 'Cyberbullying & Privasi Foto', duration: '3:45', bg: 'digital', mandatory: true, views: 96,
+        summary: 'Foto Alya disebarkan ke grup kelas disertai komentar mengejek. Nisa membantu menyimpan bukti dan melapor ke Guru BK.',
+        moral: 'Satu klik "kirim ulang" melipatgandakan luka seseorang. Jadilah pemutus rantai penyebaran konten.',
+        points: ['Jangan menyebarkan foto orang lain tanpa izin.', 'Jangan ikut memperbesar penyebaran konten yang mempermalukan.', 'Simpan bukti dengan aman.', 'Laporkan kepada pihak yang berwenang.'],
+        scenes: [
+          { title: 'Notifikasi Mengejutkan', bg: 'digital', speaker: 'Alya', gender: 'female', dialogue: 'Kenapa fotoku ada di grup lain dengan stiker ejekan seperti ini?', subtitle: 'Menyebarkan foto tanpa persetujuan adalah cyberbullying.' },
+          { title: 'Nisa Memutus Rantai', bg: 'digital', speaker: 'Nisa', gender: 'female', dialogue: 'Aku nggak akan meneruskan foto ini. Aku harus cek keadaan Alya.', subtitle: 'Jangan ikut memperbesar konten yang mempermalukan orang lain.' },
+          { title: 'Menyimpan Bukti', bg: 'courtyard', speaker: 'Nisa', gender: 'female', secondary: { name: 'Alya', gender: 'female' }, dialogue: 'Ayo simpan tangkapan layar pengirim, waktu, dan isi pesannya sebagai bukti.', subtitle: 'Bukti digital membantu Guru BK menangani laporan secara objektif.' },
+          { title: 'Penanganan Ruang BK', bg: 'counseling', speaker: 'Bu Ratna', gender: 'female', secondary: { name: 'Alya', gender: 'female' }, dialogue: 'Ini bukan salahmu, Alya. Sekolah akan membantu melindungi kenyamananmu.', subtitle: 'Korban berhak mendapat perlindungan, bukan disalahkan.' }
+        ],
+        quiz: { q: 'Langkah terbaik saat melihat foto teman disebar tanpa izin di grup?', opts: ['Ikut meneruskan ke grup lain', 'Tidak menyebarkan, simpan bukti, dan dukung korban melapor', 'Memberi reaksi tertawa'], correct: 1 }
+      },
+      {
+        id: 'story-3', order: 3, title: 'Wajahku Bukan Milikmu',
+        category: 'AI & Deepfake', duration: '4:05', bg: 'digital', mandatory: true, views: 112,
+        summary: 'Foto Fajar dimanipulasi menggunakan teknologi AI dan dibagikan ke grup sekolah. Temannya membantu melapor ke Guru BK.',
+        moral: 'Teknologi AI seharusnya dipakai untuk berkarya, bukan melukai. Gambar palsu tetap berdampak nyata.',
+        points: ['Jangan menggunakan AI untuk mempermalukan orang lain.', 'Jangan menyebarkan gambar atau video manipulasi.', 'Korban harus dilindungi, bukan disalahkan.'],
+        scenes: [
+          { title: 'Gambar Palsu AI', bg: 'digital', speaker: 'Fajar', gender: 'male', dialogue: 'Itu bukan aku! Kenapa bisa ada wajahku di gambar palsu itu?', subtitle: 'Manipulasi foto AI tanpa izin menyalahgunakan identitas digital.' },
+          { title: 'Saksi Memilih Jujur', bg: 'courtyard', speaker: 'Tari', gender: 'female', secondary: { name: 'Fajar', gender: 'male' }, dialogue: 'Fajar, aku tahu itu editan AI. Aku siap temani kamu ke Guru BK.', subtitle: 'Satu teman yang memvalidasi kebenaran memberi kekuatan besar.' },
+          { title: 'Edukasi Ruang BK', bg: 'counseling', speaker: 'Pak Budi', gender: 'male', secondary: { name: 'Fajar', gender: 'male' }, dialogue: 'Konten palsu tetap menimbulkan dampak nyata dan harus ditangani serius.', subtitle: 'Laporkan manipulasi AI melalui jalur resmi sekolah.' }
+        ],
+        quiz: { q: 'Apa yang harus diingat tentang gambar manipulasi AI (deepfake)?', opts: ['Tidak masalah karena palsu', 'Tetap berdampak nyata dan tidak boleh disebarkan', 'Korban yang salah karena punya foto'], correct: 1 }
+      },
+      { id: 'story-4', order: 4, title: 'Aku Tidak Diajak Lagi', category: 'Pengucilan Sosial', duration: '3:10', bg: 'courtyard', mandatory: false, views: 74, summary: 'Mira diabaikan kelompok pertemanannya hingga Bima mengajaknya bergabung secara ramah dan inklusif.', moral: 'Semua siswa berhak merasa diterima di lingkungan sekolah.', points: ['Mengucilkan sengaja dapat menyakiti perasaan.', 'Bangun lingkungan pertemanan inklusif.'], scenes: [{ title: 'Kursi Sepi', bg: 'classroom', speaker: 'Mira', gender: 'female', dialogue: 'Kok aku nggak diajak diskusi kelompok lagi ya?', subtitle: 'Pengucilan diam-diam membuat teman merasa terisolasi.' }, { title: 'Ajakan Ramah', bg: 'courtyard', speaker: 'Bima', gender: 'male', secondary: { name: 'Mira', gender: 'female' }, dialogue: 'Hai Mira, kelompokku masih kurang satu orang. Gabung yuk!', subtitle: 'Satu ajakan sederhana bisa mengubah hari seseorang.' }], quiz: { q: 'Sikap yang membangun pertemanan inklusif adalah...', opts: ['Menjauhi teman yang pendiam', 'Mengajak bergabung dengan ramah', 'Menyebarkan gosip'], correct: 1 } },
+      { id: 'story-5', order: 5, title: 'Grup Kelas yang Berubah Menjadi Tempat Mengejek', category: 'Cyberbullying Grup WhatsApp', duration: '3:00', bg: 'digital', mandatory: false, views: 83, summary: 'Grup kelas berubah menjadi tempat mengirim stiker ejekan. Rendi mengingatkan anggota grup dengan tenang.', moral: 'Gunakan grup kelas secara bertanggung jawab.', points: ['Jangan ikut menertawakan korban.', 'Jangan menyebarkan pesan yang mempermalukan.'], scenes: [{ title: 'Pengingat Tenang', bg: 'digital', speaker: 'Rendi', gender: 'male', dialogue: 'Teman-teman, mohon jangan kirim stiker yang merendahkan teman sendiri ya.', subtitle: 'Teguran tenang membantu menghentikan eskalasi grup.' }], quiz: { q: 'Saat muncul meme ejekan di grup kelas, sebaiknya...', opts: ['Memberi stiker tertawa', 'Mengingatkan dengan sopan dan lapor bila berlanjut', 'Membuat stiker balasan'], correct: 1 } },
+      { id: 'story-6', order: 6, title: 'Ketika Komentar Menjadi Senjata', category: 'Hate Comment', duration: '3:15', bg: 'digital', mandatory: false, views: 68, summary: 'Sasa dibanjiri komentar jahat pada karya sekolahnya. Gilang mendukung dan mengajarkan fitur filter keamanan.', moral: 'Kritik fokus pada karya, penghinaan menyerang pribadi.', points: ['Bedakan kritik dan penghinaan.', 'Gunakan fitur blokir dan filter komentar.'], scenes: [{ title: 'Dukungan Berkarya', bg: 'classroom', speaker: 'Gilang', gender: 'male', secondary: { name: 'Sasa', gender: 'female' }, dialogue: 'Videomu bagus banget! Kita aktifkan filter kata kasar dan laporkan akun pengganggu ya.', subtitle: 'Fitur keamanan menjaga ruang digital tetap sehat.' }], quiz: { q: 'Apa beda kritik membangun dan hate comment?', opts: ['Kritik fokus perbaikan karya dengan sopan', 'Tidak ada perbedaan', 'Hate comment selalu jujur'], correct: 0 } },
+      { id: 'story-7', order: 7, title: 'Jangan Asal Bagikan Rahasia Teman', category: 'Privasi & Kepercayaan', duration: '3:05', bg: 'counseling', mandatory: false, views: 59, summary: 'Curhatan keluarga disebarkan ke siswa lain. Pentingnya menghormati privasi dan batas keselamatan.', moral: 'Hormati privasi teman; laporkan ke orang dewasa berwenang bila menyangkut keselamatan.', points: ['Jangan menyebarkan informasi pribadi tanpa izin.'], scenes: [{ title: 'Menjaga Kepercayaan', bg: 'counseling', speaker: 'Sinta', gender: 'female', secondary: { name: 'Kevin', gender: 'male' }, dialogue: 'Di sini ceritamu aman. Hanya menyangkut keselamatan kita libatkan Guru BK.', subtitle: 'Privasi penting, namun keselamatan selalu prioritas.' }], quiz: { q: 'Kapan cerita pribadi teman boleh diteruskan ke Guru BK?', opts: ['Saat butuh gosip', 'Saat menyangkut keselamatan atau bahaya serius', 'Kapan saja'], correct: 1 } },
+      { id: 'story-8', order: 8, title: 'Aku Berani Berkata Tidak', category: 'Tekanan Kelompok', duration: '3:00', bg: 'courtyard', mandatory: false, views: 91, summary: 'Bagas menolak tekanan kelompok untuk mengejek teman dan mengalihkan ke kegiatan positif.', moral: 'Kompak dalam kebaikan jauh lebih keren daripada ikut menyakiti.', points: ['Berani menolak tindakan salah.', 'Tidak harus mengikuti perilaku negatif kelompok.'], scenes: [{ title: 'Berkata Tidak', bg: 'courtyard', speaker: 'Bagas', gender: 'male', dialogue: 'Udah yuk guys, nggak asik ah ngejek teman sendiri.', subtitle: 'Satu keberanian kecil menginspirasi teman lainnya.' }], quiz: { q: 'Cara aman menolak tekanan kelompok adalah...', opts: ['Menolak tenang dan mengalihkan kegiatan', 'Ikut mengejek sebentar', 'Memulai perkelahian'], correct: 0 } },
+      { id: 'story-9', order: 9, title: 'Akun Palsu Atas Namaku', category: 'Impersonasi Digital', duration: '3:30', bg: 'digital', mandatory: false, views: 77, summary: 'Muncul akun palsu memakai nama dan foto Arman. Putri membantu menyimpan bukti dan melapor ke platform & Guru BK.', moral: 'Lindungi identitas digital dan laporkan penyamaran identitas.', points: ['Jangan membuat akun palsu untuk merugikan.', 'Simpan bukti dan laporkan impersonasi.'], scenes: [{ title: 'Lapor Impersonasi', bg: 'digital', speaker: 'Putri', gender: 'female', secondary: { name: 'Arman', gender: 'male' }, dialogue: 'Kita simpan bukti username palsu dan laporkan bersama ke Guru BK.', subtitle: 'Jalur resmi mempercepat penurunan akun palsu.' }], quiz: { q: 'Tindakan terbaik saat ada akun palsu memakai foto teman?', opts: ['Verifikasi, simpan bukti, laporkan akun dan Guru BK', 'Membalas kasar', 'Menyebarkan ke grup'], correct: 0 } },
+      { id: 'story-10', order: 10, title: 'Bukan Sekadar Video Lucu', category: 'Merekam Tanpa Izin', duration: '3:12', bg: 'courtyard', mandatory: false, views: 64, summary: 'Rizal terjatuh saat olahraga dan direkam teman. Caca menolong dan meminta penghapusan video.', moral: 'Pikirkan dampak sebelum mengunggah sesuatu. Kejadian memalukan bukan konten hiburan.', points: ['Hargai martabat teman saat mengalami musibah.'], scenes: [{ title: 'Hargai Martabat', bg: 'courtyard', speaker: 'Caca', gender: 'female', secondary: { name: 'Rizal', gender: 'male' }, dialogue: 'Tolong hapus ya videonya, kalau kamu di posisi Rizal pasti nggak enak.', subtitle: 'Menolong teman selalu lebih penting dari kamera.' }], quiz: { q: 'Apa yang dilakukan pertama kali saat teman terjatuh?', opts: ['Menolong teman terlebih dahulu', 'Merekam untuk konten lucu', 'Menertawakan'], correct: 0 } },
+      { id: 'story-11', order: 11, title: 'Berbeda Bukan Berarti Boleh Diejek', category: 'Diskriminasi & Inklusi', duration: '3:18', bg: 'classroom', mandatory: false, views: 62, summary: 'Ardi siswa baru diejek karena logatnya. Mila mengajak seluruh kelas menerima perbedaan.', moral: 'Setiap orang memiliki keunikan yang layak dihargai.', points: ['Jangan merendahkan karena perbedaan.', 'Bangun sekolah inklusif.'], scenes: [{ title: 'Sambutan Hangat', bg: 'classroom', speaker: 'Mila', gender: 'female', secondary: { name: 'Ardi', gender: 'male' }, dialogue: 'Di kelas ini, semua orang boleh jadi dirinya sendiri dengan aman.', subtitle: 'Keberagaman adalah kekuatan sekolah kita.' }], quiz: { q: 'Sikap tepat terhadap teman baru dengan logat berbeda adalah...', opts: ['Menghargai keunikannya', 'Menirukan untuk mengejek', 'Mengucilkan'], correct: 0 } },
+      { id: 'story-12', order: 12, title: 'Jangan Diam Ketika Teman Membutuhkan Bantuan', category: 'Peran Peer Support', duration: '3:50', bg: 'counseling', mandatory: true, views: 105, summary: 'Farhan belajar membantu tanpa konfrontasi berbahaya dan meneruskan kasus serius ke Guru BK.', moral: 'Agen Peer Support memberi dukungan awal, bukan menggantikan Guru BK.', points: ['Menjadi bystander positif tidak harus konfrontatif.', 'Keselamatan diri dan korban adalah prioritas.'], scenes: [{ title: 'Sinergi dengan Guru BK', bg: 'counseling', speaker: 'Bu Ratna', gender: 'female', secondary: { name: 'Farhan', gender: 'male' }, dialogue: 'Langkahmu aman dan tepat, Farhan. Kolaborasi membuat sekolah ramah.', subtitle: 'Keselamatan dan empati berjalan bersama.' }], quiz: { q: 'Apa peran utama Agen Peer Support?', opts: ['Dukungan awal empatik dan eskalasi ke Guru BK', 'Menggantikan tugas Guru BK', 'Menghukum pelaku sendiri'], correct: 0 } }
+    ];
+
+    const SIMULATORS = [
+      { id: 'sim-1', level: 1, title: 'Ejekan Bentuk Tubuh di Jam Istirahat', cat: 'Body Shaming', bg: 'courtyard', char: 'Raka', gender: 'male', sit: 'Kamu melihat Raka diejek oleh sekelompok siswa karena bentuk tubuhnya ketika jam istirahat.' },
+      { id: 'sim-2', level: 1, title: 'Teman Dikucilkan dari Kelompok', cat: 'Pengucilan Sosial', bg: 'classroom', char: 'Mira', gender: 'female', sit: 'Mira sengaja tidak diajak berdiskusi meskipun masih ada kursi kosong di meja kelompok.' },
+      { id: 'sim-3', level: 1, title: 'Ejekan Perbedaan Kondisi Fisik', cat: 'Diskriminasi', bg: 'courtyard', char: 'Ardi', gender: 'male', sit: 'Beberapa siswa menirukan cara berjalan teman baru sambil tertawa.' },
+      { id: 'sim-4', level: 1, title: 'Komentar Jahat Media Sosial', cat: 'Hate Comment', bg: 'digital', char: 'Sasa', gender: 'female', sit: 'Video tugas seni Sasa dibanjiri komentar hinaan penampilan.' },
+      { id: 'sim-5', level: 1, title: 'Teman Direkam Kejadian Memalukan', cat: 'Privasi', bg: 'courtyard', char: 'Rizal', gender: 'male', sit: 'Rizal terjatuh saat olahraga dan direkam teman untuk diunggah.' },
+      { id: 'sim-6', level: 2, title: 'Foto Teman Disebarkan Tanpa Izin', cat: 'Cyberbullying', bg: 'digital', char: 'Alya', gender: 'female', sit: 'Foto pribadi Alya dikirim ke grup kelas disertai ejekan.' },
+      { id: 'sim-7', level: 2, title: 'Bullying dalam Grup WhatsApp', cat: 'Grup Chat', bg: 'digital', char: 'Laras', gender: 'female', sit: 'Grup kelas penuh stiker dan meme yang mengejek satu siswa.' },
+      { id: 'sim-8', level: 2, title: 'Dipermalukan di Depan Kelas', cat: 'Bullying Verbal', bg: 'classroom', char: 'Raka', gender: 'male', sit: 'Teman disoraki saat salah mengucapkan kata ketika presentasi.' },
+      { id: 'sim-9', level: 2, title: 'Dipaksa Memberikan Uang/Barang', cat: 'Intimidasi', bg: 'courtyard', char: 'Bima', gender: 'male', sit: 'Di tangga sepi, teman dipaksa menyerahkan uang sakunya.' },
+      { id: 'sim-10', level: 2, title: 'Senior Mengintimidasi Junior', cat: 'Ketimpangan Kuasa', bg: 'courtyard', char: 'Kevin', gender: 'male', sit: 'Senior membentak junior di koridor karena kesalahan kecil.' },
+      { id: 'sim-11', level: 3, title: 'Akun Palsu Identitas Teman', cat: 'Impersonasi', bg: 'digital', char: 'Arman', gender: 'male', sit: 'Akun palsu memakai nama dan foto Arman mengirim pesan tidak pantas.' },
+      { id: 'sim-12', level: 3, title: 'Korban Deepfake AI', cat: 'AI & Deepfake', bg: 'digital', char: 'Fajar', gender: 'male', sit: 'Gambar palsu hasil AI wajah Fajar beredar cepat di grup sekolah.' },
+      { id: 'sim-13', level: 3, title: 'Diancam lewat Pesan Pribadi', cat: 'Ancaman Digital', bg: 'digital', char: 'Tari', gender: 'female', sit: 'Teman menunjukkan pesan ancaman agar tidak masuk sekolah besok.' },
+      { id: 'sim-14', level: 3, title: 'Didorong dan Diintimidasi', cat: 'Bullying Fisik', bg: 'courtyard', char: 'Dimas', gender: 'male', sit: 'Di belakang gedung olahraga, teman didorong hingga jatuh.' },
+      { id: 'sim-15', level: 3, title: 'Takut Datang ke Sekolah', cat: 'Eskalasi Krisis BK', bg: 'counseling', char: 'Dinda', gender: 'female', sit: 'Teman menangis takut ke sekolah dan memintamu berjanji diam.' }
+    ];
+
+    const WA_BK = [
+      { name: 'Pak Budi Santoso, S.Pd.', role: 'Guru BK Utama · Ruang BK Lantai 1', phone: '6281234567890', gender: 'male', hours: 'Senin–Jumat, 07.30–14.30 WIB' },
+      { name: 'Bu Ratna Dewi, M.Psi.', role: 'Guru BK Konseling Remaja', phone: '6281298765432', gender: 'female', hours: 'Senin–Kamis, 08.00–14.00 WIB' }
+    ];
+    const WA_AGENTS = [
+      { name: 'Nisa Rahmawati', role: 'Agen Peer Support · XI IPA 2', phone: '628135550101', gender: 'female' },
+      { name: 'Farhan Pratama', role: 'Agen Peer Support · XI IPS 1', phone: '628135550202', gender: 'male' }
+    ];
+
+    const STORAGE_KEY = 'pesuling_html_exact_v2';
+    let state = loadState();
+    let storyTimer = null;
+
+    function defaultState() {
+      return {
+        user: null,
+        gender: 'female',
+        tab: 'dashboard',
+        activeStoryId: null,
+        sceneIdx: 0,
+        playing: false,
+        showSub: true,
+        activeSimId: null,
+        simLevelFilter: 'all',
+        completedStories: ['story-2'],
+        simScores: { 'sim-1': 100 },
+        reports: [{ code: 'PSL-2026-001', cat: 'Bullying Verbal & Body Shaming', loc: 'Koridor Kelas VIII', desc: 'Komentar mengejek saat jam istirahat.', status: 'Ditinjau' }],
+        users: [
+          { name: 'Raka Mahendra', username: 'raka.siswa', role: 'Siswa', cls: 'VIII A', gender: 'male', status: 'Aktif' },
+          { name: 'Alya Putri', username: 'alya.siswa', role: 'Siswa', cls: 'IX B', gender: 'female', status: 'Aktif' },
+          { name: 'Nisa Rahmawati', username: 'nisa.agen', role: 'Agen Peer Support', cls: 'XI IPA 2', gender: 'female', status: 'Aktif' },
+          { name: 'Farhan Pratama', username: 'farhan.agen', role: 'Agen Peer Support', cls: 'XI IPS 1', gender: 'male', status: 'Aktif' },
+          { name: 'Pak Budi Santoso', username: 'budi.gurubk', role: 'Guru BK', cls: 'Koordinator BK', gender: 'male', status: 'Aktif' }
+        ],
+        photoDataUrl: ''
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? Object.assign(defaultState(), JSON.parse(raw)) : defaultState();
+      } catch { return defaultState(); }
+    }
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+    function esc(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    function waUrl(phone, msg) {
+      const d = String(phone).replace(/\D/g,'');
+      const n = d.startsWith('0') ? '62' + d.slice(1) : d.startsWith('62') ? d : '62' + d;
+      return 'https://wa.me/' + n + '?text=' + encodeURIComponent(msg);
+    }
+
+    function initStaticLoginAssets() {
+      document.getElementById('img-login-female').src = ASSETS.female;
+      document.getElementById('img-login-male').src = ASSETS.male;
+      document.getElementById('img-login-courtyard').src = ASSETS.courtyard;
+    }
+
+    function selectLoginGender(g) {
+      state.gender = g;
+      saveState();
+      document.getElementById('pick-female').className = 'companion-btn' + (g === 'female' ? ' active-female' : '');
+      document.getElementById('pick-male').className = 'companion-btn' + (g === 'male' ? ' active-male' : '');
+      document.getElementById('wave-female').classList.toggle('hidden', g !== 'female');
+      document.getElementById('wave-male').classList.toggle('hidden', g !== 'male');
+      document.getElementById('char-caption').textContent = g === 'male' ? 'Halo, aku siap menemani!' : 'Hai, selamat datang kembali!';
+    }
+
+    function setLoginReaction(mode) {
+      const fFrame = document.getElementById('frame-' + state.gender);
+      const visor = document.getElementById('visor-' + state.gender);
+      document.getElementById('frame-female').classList.remove('react-user', 'react-pass');
+      document.getElementById('frame-male').classList.remove('react-user', 'react-pass');
+      document.getElementById('visor-female').classList.remove('show');
+      document.getElementById('visor-male').classList.remove('show');
+      if (mode === 'user') {
+        fFrame.classList.add('react-user');
+        document.getElementById('char-caption').textContent = 'Halo! Senang bertemu lagi';
+      } else if (mode === 'pass') {
+        fFrame.classList.add('react-pass');
+        visor.classList.add('show');
+        document.getElementById('char-caption').textContent = 'Menjaga privasi password kamu';
+      } else {
+        document.getElementById('char-caption').textContent = state.gender === 'male' ? 'Halo, aku siap menemani!' : 'Hai, selamat datang kembali!';
+      }
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const name = document.getElementById('login-id').value.trim() || 'Raka';
+      const role = document.getElementById('login-role').value;
+      state.user = { name, role };
+      state.tab = role === 'admin' ? 'admin' : 'dashboard';
+      saveState();
+      render();
+    }
+
+    function logout() {
+      stopStoryTimer();
+      state.user = null;
+      saveState();
+      render();
+    }
+
+    function stopStoryTimer() {
+      if (storyTimer) { clearInterval(storyTimer); storyTimer = null; }
+      state.playing = false;
+    }
+
+    function navigate(tab) {
+      stopStoryTimer();
+      state.tab = tab;
+      state.activeStoryId = null;
+      state.activeSimId = null;
+      saveState();
+      render();
+    }
+
+    function openStory(id) {
+      stopStoryTimer();
+      state.tab = 'edustory';
+      state.activeStoryId = id;
+      state.sceneIdx = 0;
+      saveState();
+      render();
+    }
+
+    function togglePlayStory() {
+      const st = EDUSTORIES.find((s) => s.id === state.activeStoryId);
+      if (!st) return;
+      if (state.playing) {
+        stopStoryTimer();
+        render();
+      } else {
+        state.playing = true;
+        storyTimer = setInterval(() => {
+          if (state.sceneIdx < st.scenes.length - 1) {
+            state.sceneIdx++;
+            render();
+          } else {
+            if (!state.completedStories.includes(st.id)) state.completedStories.push(st.id);
+            stopStoryTimer();
+            saveState();
+            render();
+          }
+        }, 4500);
+        render();
+      }
+    }
+
+    function answerStoryQuiz(id, pick, correct) {
+      if (pick === correct) {
+        if (!state.completedStories.includes(id)) state.completedStories.push(id);
+        saveState();
+        alert('Jawaban benar! Cerita ditandai selesai.');
+        render();
+      } else {
+        alert('Belum tepat. Coba perhatikan kembali pesan moral cerita ini.');
+      }
+    }
+
+    function chooseSim(simId, score, msg) {
+      state.simScores[simId] = score;
+      saveState();
+      const box = document.getElementById('sim-fb');
+      if (box) {
+        box.className = 'card-sm';
+        box.style.background = score >= 60 ? '#f0fdfa' : '#fff7ed';
+        box.style.borderColor = score >= 60 ? '#99f6e4' : '#fed7aa';
+        box.innerHTML = `<strong style="color:${score >= 60 ? '#0f766e' : '#9a3412'};">Skor ${score}/100</strong><p class="text-sm" style="margin:6px 0 0;">${esc(msg)}</p>`;
+      }
+    }
+
+    function submitReport(e) {
+      e.preventDefault();
+      state.reports.unshift({
+        code: 'PSL-2026-' + String(state.reports.length + 1).padStart(3, '0'),
+        cat: document.getElementById('rep-cat').value,
+        loc: document.getElementById('rep-loc').value.trim(),
+        desc: document.getElementById('rep-desc').value.trim(),
+        status: 'Baru'
+      });
+      saveState();
+      render();
+    }
+
+    function addAdminUser(e) {
+      e.preventDefault();
+      state.users.unshift({
+        name: document.getElementById('au-name').value.trim(),
+        username: document.getElementById('au-user').value.trim(),
+        role: document.getElementById('au-role').value,
+        cls: document.getElementById('au-cls').value.trim(),
+        gender: document.getElementById('au-gender').value,
+        status: 'Aktif'
+      });
+      saveState();
+      render();
+    }
+
+    function handlePhoto(input) {
+      const f = input.files && input.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { state.photoDataUrl = String(r.result); saveState(); render(); };
+      r.readAsDataURL(f);
+    }
+
+    function render() {
+      initStaticLoginAssets();
+      const loginEl = document.getElementById('login-view');
+      const appEl = document.getElementById('app-view');
+
+      if (!state.user) {
+        loginEl.classList.remove('hidden');
+        appEl.classList.add('hidden');
+        selectLoginGender(state.gender);
+        return;
+      }
+
+      loginEl.classList.add('hidden');
+      appEl.classList.remove('hidden');
+
+      const roleLabels = { siswa: 'Siswa', calon_agen: 'Calon Agen', agen: 'Agen Peer Support', guru_bk: 'Guru BK', admin: 'Administrator' };
+      const avatarSrc = state.photoDataUrl || ASSETS[state.gender];
+      document.getElementById('sidebar-avatar').src = avatarSrc;
+      document.getElementById('topbar-avatar').src = avatarSrc;
+      document.getElementById('sidebar-user-name').textContent = state.user.name;
+      document.getElementById('sidebar-user-role').textContent = roleLabels[state.user.role] || state.user.role;
+      document.getElementById('topbar-user').textContent = state.user.name;
+
+      const nav = [
+        { id: 'dashboard', label: 'Beranda' },
+        { id: 'edustory', label: 'EduStory' },
+        { id: 'simulator', label: 'Simulator' },
+        { id: 'peer_connect', label: 'Peer Connect' },
+        { id: 'reporting', label: 'Reporting Center' },
+        { id: 'profile', label: 'Profil Saya' },
+        ...(state.user.role === 'admin' ? [{ id: 'admin', label: 'Admin Console' }] : [])
+      ];
+      document.getElementById('sidebar-nav').innerHTML = nav.map((n) => `
+        <button type="button" class="nav-item ${state.tab === n.id ? 'active' : ''}" onclick="navigate('${n.id}')">${esc(n.label)}</button>`).join('');
+      document.getElementById('topbar-title').textContent = (nav.find((n) => n.id === state.tab) || {}).label || 'PESULING';
+
+      const main = document.getElementById('main-content');
+      const bkMsg = 'Halo, Bapak/Ibu Guru BK. Saya ingin meminta bantuan atau berkonsultasi mengenai suatu permasalahan di sekolah. Apakah saya bisa berbicara dengan Bapak/Ibu?';
+      const agMsg = 'Halo, saya ingin meminta dukungan teman sebaya. Apakah kamu tersedia untuk berbicara?';
+
+      if (state.tab === 'dashboard') {
+        const sPct = Math.round((state.completedStories.length / EDUSTORIES.length) * 100);
+        const simDone = Object.keys(state.simScores).length;
+        const simPct = Math.round((simDone / SIMULATORS.length) * 100);
+        main.innerHTML = `
+          <div style="display:flex;flex-direction:column;gap:24px;" class="animate-slide-up">
+            <section class="card grid-12" style="gap:0;">
+              <div class="col-span-7" style="padding:32px;display:flex;flex-direction:column;justify-content:center;gap:12px;">
+                <p class="text-xs" style="color:var(--teal);font-weight:600;margin:0;">SMP &amp; SMA Harmoni Nusantara · Peer Support Counseling</p>
+                <h1 style="font-size:clamp(24px,2.8vw,32px);line-height:1.2;">Halo, ${esc(state.user.name)}! Mari ciptakan ruang belajar yang aman.</h1>
+                <p class="text-sm muted" style="margin:0;max-width:520px;">
+                  Jelajahi cerita animasi EduStory, latih keberanian di Bystander Simulator, dan hubungi Agen Peer Support atau Guru BK kapan pun kamu membutuhkan bantuan.
+                </p>
+                <div style="display:flex;flex-wrap:wrap;gap:10px;padding-top:6px;">
+                  <button class="btn btn-primary" onclick="navigate('edustory')">▶ Tonton EduStory</button>
+                  <button class="btn" onclick="navigate('simulator')">Bystander Simulator</button>
+                </div>
+              </div>
+              <div class="col-span-5" style="background:linear-gradient(135deg,#f0fdfa,#f0f9ff,#fff1f299);padding:24px;display:flex;align-items:center;justify-content:center;gap:20px;">
+                <div style="text-align:center;" class="animate-char-float">
+                  <img src="${ASSETS.female}" alt="Sahabat Perempuan" class="avatar-circle" style="width:96px;height:96px;border:4px solid #fff;box-shadow:0 10px 22px rgba(15,118,110,0.16);" />
+                  <div class="text-xs" style="font-weight:600;margin-top:8px;">Sahabat Empati</div>
+                </div>
+                <div style="text-align:center;animation-delay:0.5s;" class="animate-char-float">
+                  <img src="${ASSETS.male}" alt="Sahabat Laki-laki" class="avatar-circle" style="width:96px;height:96px;border:4px solid #fff;box-shadow:0 10px 22px rgba(2,132,199,0.16);" />
+                  <div class="text-xs" style="font-weight:600;margin-top:8px;">Bystander Aman</div>
+                </div>
+              </div>
+            </section>
+
+            <section class="grid-12">
+              <div class="col-span-6 card card-pad" style="background:var(--teal-bg);border-color:var(--teal-border);display:flex;flex-direction:column;gap:16px;">
+                <div style="display:flex;justify-content:space-between;gap:12px;">
+                  <div>
+                    <h2 style="font-size:18px;">Butuh Bantuan?</h2>
+                    <p class="text-sm muted" style="margin:6px 0 0;">Jangan hadapi masalah sendirian. Kamu bisa menghubungi guru BK untuk mendapatkan bantuan.</p>
+                  </div>
+                  <img src="${ASSETS.male}" alt="Guru BK" class="avatar-circle" style="width:46px;height:46px;" />
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                  <a class="btn btn-primary" target="_blank" rel="noopener noreferrer" href="${waUrl(WA_BK[0].phone, bkMsg)}">Hubungi Guru BK via WhatsApp</a>
+                  <button class="btn btn-soft" onclick="navigate('reporting')">Reporting Center</button>
+                </div>
+              </div>
+              <div class="col-span-6 card card-pad" style="display:flex;flex-direction:column;gap:14px;">
+                <div>
+                  <h2 style="font-size:18px;">Butuh Teman untuk Bercerita?</h2>
+                  <p class="text-sm muted" style="margin:6px 0 0;">Kamu bisa menghubungi agen Peer Support yang telah mengikuti pelatihan.</p>
+                </div>
+                <div class="grid-cards-2">
+                  ${WA_AGENTS.map((a) => `
+                    <div class="card-sm" style="background:var(--canvas);display:flex;flex-direction:column;gap:10px;">
+                      <div style="display:flex;align-items:center;gap:10px;">
+                        <img src="${ASSETS[a.gender]}" alt="${esc(a.name)}" class="avatar-circle" style="width:36px;height:36px;" />
+                        <div style="min-width:0;">
+                          <div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(a.name)}</div>
+                          <div class="text-xs muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(a.role)}</div>
+                        </div>
+                      </div>
+                      <a class="btn btn-sm" style="color:var(--teal-deep);" target="_blank" rel="noopener noreferrer" href="${waUrl(a.phone, agMsg)}">Hubungi via WhatsApp</a>
+                    </div>`).join('')}
+                </div>
+              </div>
+            </section>
+
+            <section class="grid-cards-4">
+              <div class="card-sm"><div class="text-xs muted">Progress EduStory</div><div style="font-size:24px;font-weight:700;margin-top:4px;" class="tabular-nums">${state.completedStories.length}/12</div><div class="progress-track" style="margin-top:10px;"><div class="progress-fill" style="width:${sPct}%"></div></div></div>
+              <div class="card-sm"><div class="text-xs muted">Bystander Simulator</div><div style="font-size:24px;font-weight:700;margin-top:4px;" class="tabular-nums">${simDone}/15</div><div class="progress-track" style="margin-top:10px;"><div class="progress-fill" style="width:${simPct}%;background:#0284c7;"></div></div></div>
+              <div class="card-sm"><div class="text-xs muted">Laporan Tercatat</div><div style="font-size:24px;font-weight:700;margin-top:4px;" class="tabular-nums">${state.reports.length}</div><div class="text-xs" style="color:var(--teal-deep);margin-top:8px;">Reporting Center</div></div>
+              <div class="card-sm"><div class="text-xs muted">Karakter Aktif</div><div style="font-size:16px;font-weight:700;margin-top:8px;">3D Pastel Asli</div><div class="text-xs muted" style="margin-top:4px;">Tersemat Offline</div></div>
+            </section>
+          </div>`;
+      }
+
+      if (state.tab === 'edustory') {
+        if (state.activeStoryId) {
+          const st = EDUSTORIES.find((x) => x.id === state.activeStoryId);
+          const sc = st.scenes[state.sceneIdx] || st.scenes[0];
+          main.innerHTML = `
+            <div style="display:flex;flex-direction:column;gap:20px;" class="animate-slide-up">
+              <button class="btn btn-sm" style="width:fit-content;" onclick="navigate('edustory')">← Kembali ke Daftar EduStory</button>
+              <section class="card">
+                <div class="theater-stage ${state.playing ? 'playing' : ''}">
+                  <img class="backdrop" src="${ASSETS[sc.bg]}" alt="${esc(sc.title)}" />
+                  <div class="theater-scrim"></div>
+                  <div class="theater-top">
+                    <span class="theater-badge">Adegan ${state.sceneIdx + 1}/${st.scenes.length} · ${esc(sc.title)}</span>
+                    <span class="theater-badge">${esc(st.duration)} · Storyboard Animasi 3D</span>
+                  </div>
+                  <div class="theater-chars">
+                    <div style="text-align:center;" class="animate-char-enter">
+                      <img class="theater-char-img ${state.playing ? 'animate-talk' : ''}" src="${ASSETS[sc.gender]}" alt="${esc(sc.speaker)}" />
+                      <div style="margin-top:6px;display:inline-block;padding:2px 12px;border-radius:999px;background:rgba(255,255,255,0.95);font-size:12px;font-weight:700;color:var(--ink);">${esc(sc.speaker)}</div>
+                    </div>
+                    ${sc.secondary ? `
+                      <div style="text-align:center;opacity:0.92;" class="animate-char-enter">
+                        <img class="theater-char-img" style="width:102px;height:102px;" src="${ASSETS[sc.secondary.gender]}" alt="${esc(sc.secondary.name)}" />
+                        <div style="margin-top:6px;display:inline-block;padding:2px 12px;border-radius:999px;background:rgba(255,255,255,0.88);font-size:12px;font-weight:600;color:var(--ink);">${esc(sc.secondary.name)}</div>
+                      </div>` : ''}
+                  </div>
+                  <div class="theater-dialogue-wrap">
+                    <div class="theater-dialogue">
+                      <div class="text-xs" style="color:var(--teal-deep);font-weight:700;">${esc(sc.speaker)}</div>
+                      <div style="font-size:15px;font-weight:500;margin-top:2px;">“${esc(sc.dialogue)}”</div>
+                    </div>
+                    ${state.showSub ? `<div class="theater-subtitle">${esc(sc.subtitle)}</div>` : ''}
+                  </div>
+                </div>
+                <div style="padding:16px 22px;background:#fafbfd;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <button class="btn btn-sm" onclick="if(state.sceneIdx>0){state.sceneIdx--;render();}">◀ Prev</button>
+                    <button class="btn btn-primary btn-sm" onclick="togglePlayStory()">${state.playing ? '⏸ Jeda' : '▶ Putar Cerita'}</button>
+                    <button class="btn btn-sm" onclick="if(state.sceneIdx<${st.scenes.length - 1}){state.sceneIdx++;render();}">Next ▶</button>
+                  </div>
+                  <button class="btn btn-sm ${state.showSub ? 'btn-soft' : ''}" onclick="state.showSub=!state.showSub;render();">Subtitle: ${state.showSub ? 'Aktif' : 'Nonaktif'}</button>
+                </div>
+              </section>
+              <div class="grid-12">
+                <section class="col-span-7 card card-pad">
+                  <h2 style="font-size:20px;">${esc(st.title)}</h2>
+                  <p class="text-sm muted" style="margin:6px 0 14px;">${esc(st.summary)}</p>
+                  <div style="background:var(--teal-bg);border:1px solid var(--teal-soft);padding:14px;border-radius:14px;font-size:14px;">${esc(st.moral)}</div>
+                  <ul class="text-sm muted" style="padding-left:20px;margin:14px 0 0;">${st.points.map((p) => `<li style="margin:6px 0;">${esc(p)}</li>`).join('')}</ul>
+                </section>
+                <section class="col-span-5 card card-pad">
+                  <h3 style="font-size:16px;margin-bottom:10px;">Kuis Setelah Menonton</h3>
+                  <p class="text-sm" style="font-weight:600;margin:0 0 12px;">${esc(st.quiz.q)}</p>
+                  <div style="display:flex;flex-direction:column;gap:8px;">
+                    ${st.quiz.opts.map((o, idx) => `<button class="btn" style="justify-content:flex-start;white-space:normal;text-align:left;font-size:13px;" onclick="answerStoryQuiz('${st.id}',${idx},${st.quiz.correct})">${esc(o)}</button>`).join('')}
+                  </div>
+                </section>
+              </div>
+            </div>`;
+        } else {
+          main.innerHTML = `
+            <div style="display:flex;flex-direction:column;gap:20px;" class="animate-slide-up">
+              <div>
+                <h1 style="font-size:26px;">EduStory — 12 Cerita Animasi Anti-Bullying</h1>
+                <p class="text-sm muted" style="margin:4px 0 0;">Pilih cerita untuk menonton adegan berilustrasi 3D lengkap dengan dialog, subtitle, pesan moral, dan kuis.</p>
+              </div>
+              <div class="grid-cards-3">
+                ${EDUSTORIES.map((s) => `
+                  <article class="card" style="cursor:pointer;display:flex;flex-direction:column;" onclick="openStory('${s.id}')">
+                    <div style="position:relative;aspect-ratio:16/9;overflow:hidden;">
+                      <img src="${ASSETS[s.bg]}" alt="${esc(s.title)}" style="width:100%;height:100%;object-fit:cover;display:block;" />
+                      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(24,34,48,0.75),transparent);display:flex;align-items:flex-end;justify-content:space-between;padding:10px 12px;color:#fff;font-size:12px;">
+                        <span>${state.completedStories.includes(s.id) ? '✓ Selesai' : 'Storyboard 3D'}</span>
+                        <span class="font-mono">${esc(s.duration)}</span>
+                      </div>
+                    </div>
+                    <div style="padding:18px;flex:1;display:flex;flex-direction:column;gap:6px;">
+                      <div class="text-xs muted">${String(s.order).padStart(2,'0')} · ${esc(s.category)}</div>
+                      <h2 style="font-size:16px;line-height:1.3;">${esc(s.title)}</h2>
+                      <p class="text-sm muted" style="margin:0;flex:1;">${esc(s.summary)}</p>
+                    </div>
+                  </article>`).join('')}
+              </div>
+            </div>`;
+        }
+      }
+
+      if (state.tab === 'simulator') {
+        if (state.activeSimId) {
+          const sm = SIMULATORS.find((x) => x.id === state.activeSimId);
+          main.innerHTML = `
+            <div style="display:flex;flex-direction:column;gap:20px;" class="animate-slide-up">
+              <button class="btn btn-sm" style="width:fit-content;" onclick="navigate('simulator')">← Kembali ke Daftar Skenario</button>
+              <div class="grid-12">
+                <section class="col-span-6 card">
+                  <div style="position:relative;aspect-ratio:4/3;">
+                    <img src="${ASSETS[sm.bg]}" alt="${esc(sm.title)}" style="width:100%;height:100%;object-fit:cover;" />
+                    <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(24,34,48,0.85),transparent);display:flex;align-items:flex-end;gap:14px;padding:18px;">
+                      <img src="${ASSETS[sm.gender]}" alt="${esc(sm.char)}" class="avatar-circle" style="width:74px;height:74px;border:3px solid #fff;" />
+                      <div style="background:rgba(255,255,255,0.95);padding:12px 14px;border-radius:14px;flex:1;">
+                        <div class="text-xs" style="color:var(--teal-deep);font-weight:700;">${esc(sm.char)}</div>
+                        <div class="text-sm">${esc(sm.sit)}</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div style="padding:20px;">
+                    <div class="text-xs muted">Level ${sm.level} · ${esc(sm.cat)}</div>
+                    <h1 style="font-size:20px;margin-top:4px;">${esc(sm.title)}</h1>
+                  </div>
+                </section>
+                <section class="col-span-6 card card-pad" style="display:flex;flex-direction:column;gap:12px;">
+                  <h2 style="font-size:18px;">Apa tindakan paling aman yang akan kamu pilih?</h2>
+                  <button class="btn" style="justify-content:flex-start;white-space:normal;text-align:left;" onclick="chooseSim('${sm.id}',10,'Tindakan ini dapat memperburuk perasaan korban.')">A. Ikut tertawa atau diam agar dianggap kompak.</button>
+                  <button class="btn" style="justify-content:flex-start;white-space:normal;text-align:left;" onclick="chooseSim('${sm.id}',85,'Pilihan positif jika situasi aman dan korban merasa nyaman.')">B. Mendekati korban dan menanyakan keadaannya jika situasi aman.</button>
+                  <button class="btn" style="justify-content:flex-start;white-space:normal;text-align:left;" onclick="chooseSim('${sm.id}',100,'Pilihan sangat tepat, terutama bila membutuhkan penanganan orang dewasa.')">C. Meminta bantuan guru atau orang dewasa yang dipercaya.</button>
+                  <button class="btn" style="justify-content:flex-start;white-space:normal;text-align:left;" onclick="chooseSim('${sm.id}',25,'Tidak disarankan menghadapi pelaku sendirian jika situasinya berbahaya.')">D. Menghadapi kelompok pelaku sendirian meskipun berbahaya.</button>
+                  <div id="sim-fb"></div>
+                </section>
+              </div>
+            </div>`;
+        } else {
+          const list = SIMULATORS.filter((s) => state.simLevelFilter === 'all' || s.level === state.simLevelFilter);
+          main.innerHTML = `
+            <div style="display:flex;flex-direction:column;gap:20px;" class="animate-slide-up">
+              <div>
+                <h1 style="font-size:26px;">Bystander Simulator — 15 Skenario</h1>
+                <p class="text-sm muted" style="margin:4px 0 0;">Latih keputusan aman dan empatik dalam 3 tingkat kesulitan.</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                ${[['all','Semua Level'],[1,'Level 1: Pemula'],[2,'Level 2: Menengah'],[3,'Level 3: Lanjutan']].map(([k,l]) => `
+                  <button class="btn btn-sm ${state.simLevelFilter === k ? 'btn-primary' : ''}" onclick="state.simLevelFilter=${typeof k === 'string' ? "'all'" : k};render();">${l}</button>`).join('')}
+              </div>
+              <div class="grid-cards-3">
+                ${list.map((s) => `
+                  <article class="card-sm" style="cursor:pointer;display:flex;flex-direction:column;gap:8px;" onclick="state.activeSimId='${s.id}';render();">
+                    <div style="display:flex;justify-content:space-between;" class="text-xs muted">
+                      <span>Level ${s.level} · ${esc(s.cat)}</span>
+                      <span class="font-mono" style="color:var(--teal-deep);">${state.simScores[s.id] !== undefined ? state.simScores[s.id] : ''}</span>
+                    </div>
+                    <h3 style="font-size:15px;">${esc(s.title)}</h3>
+                    <p class="text-sm muted" style="margin:0;">${esc(s.sit)}</p>
+                  </article>`).join('')}
+              </div>
+            </div>`;
+        }
+      }
+
+      if (state.tab === 'peer_connect') {
+        main.innerHTML = `
+          <div class="grid-12 animate-slide-up">
+            <section class="col-span-6 card card-pad">
+              <h1 style="font-size:20px;margin-bottom:12px;">Kontak Resmi Guru BK</h1>
+              ${WA_BK.map((b) => `
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line-soft);">
+                  <div style="display:flex;align-items:center;gap:12px;">
+                    <img src="${ASSETS[b.gender]}" alt="${esc(b.name)}" class="avatar-circle" style="width:44px;height:44px;" />
+                    <div>
+                      <div style="font-weight:700;font-size:14px;">${esc(b.name)}</div>
+                      <div class="text-xs muted">${esc(b.hours)}</div>
+                    </div>
+                  </div>
+                  <a class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer" href="${waUrl(b.phone, bkMsg)}">WhatsApp</a>
+                </div>`).join('')}
+            </section>
+            <section class="col-span-6 card card-pad">
+              <h2 style="font-size:20px;margin-bottom:12px;">Agen Peer Support</h2>
+              ${WA_AGENTS.map((a) => `
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line-soft);">
+                  <div style="display:flex;align-items:center;gap:12px;">
+                    <img src="${ASSETS[a.gender]}" alt="${esc(a.name)}" class="avatar-circle" style="width:44px;height:44px;" />
+                    <div>
+                      <div style="font-weight:700;font-size:14px;">${esc(a.name)}</div>
+                      <div class="text-xs muted">${esc(a.role)}</div>
+                    </div>
+                  </div>
+                  <a class="btn btn-soft btn-sm" target="_blank" rel="noopener noreferrer" href="${waUrl(a.phone, agMsg)}">WhatsApp</a>
+                </div>`).join('')}
+            </section>
+          </div>`;
+      }
+
+      if (state.tab === 'reporting') {
+        main.innerHTML = `
+          <div class="grid-12 animate-slide-up">
+            <form class="col-span-5 card card-pad" onsubmit="submitReport(event)" style="display:flex;flex-direction:column;gap:12px;">
+              <h1 style="font-size:20px;">Reporting Center</h1>
+              <div><label class="field-label">Kategori</label><select id="rep-cat" class="select"><option>Bullying Verbal &amp; Body Shaming</option><option>Cyberbullying &amp; Grup WhatsApp</option><option>Manipulasi AI / Deepfake</option><option>Bullying Fisik</option></select></div>
+              <div><label class="field-label">Lokasi / Platform</label><input id="rep-loc" class="input" required placeholder="Contoh: Koridor Kelas VIII" /></div>
+              <div><label class="field-label">Kronologi</label><textarea id="rep-desc" class="textarea" rows="3" required></textarea></div>
+              <button class="btn btn-primary" type="submit">Kirim Laporan Aman</button>
+            </form>
+            <section class="col-span-7 card card-pad">
+              <h2 style="font-size:18px;margin-bottom:12px;">Daftar Laporan (${state.reports.length})</h2>
+              ${state.reports.map((r) => `
+                <div style="padding:12px 0;border-bottom:1px solid var(--line-soft);">
+                  <div style="display:flex;justify-content:space-between;" class="text-xs">
+                    <strong class="font-mono">${esc(r.code)}</strong>
+                    <span style="color:var(--teal-deep);font-weight:600;">${esc(r.status)}</span>
+                  </div>
+                  <div style="font-weight:700;font-size:14px;margin-top:4px;">${esc(r.cat)}</div>
+                  <div class="text-xs muted">${esc(r.loc)} — ${esc(r.desc)}</div>
+                </div>`).join('')}
+            </section>
+          </div>`;
+      }
+
+      if (state.tab === 'profile') {
+        main.innerHTML = `
+          <section class="card card-pad animate-slide-up" style="max-width:680px;">
+            <h1 style="font-size:22px;margin-bottom:18px;">Profil Pengguna</h1>
+            <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
+              <img src="${avatarSrc}" alt="Foto Profil" class="avatar-circle" style="width:96px;height:96px;border:3px solid #fff;box-shadow:0 8px 20px rgba(0,0,0,0.08);" />
+              <div>
+                <h2 style="font-size:18px;">${esc(state.user.name)}</h2>
+                <p class="text-sm muted" style="margin:2px 0 12px;">${esc(roleLabels[state.user.role] || state.user.role)}</p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <label class="btn btn-primary btn-sm" style="cursor:pointer;">Upload Foto<input type="file" accept="image/*" style="display:none;" onchange="handlePhoto(this)" /></label>
+                  ${state.photoDataUrl ? `<button class="btn btn-danger btn-sm" onclick="state.photoDataUrl='';saveState();render();">Hapus Foto</button>` : ''}
+                </div>
+              </div>
+            </div>
+            <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line-soft);display:flex;gap:12px;flex-wrap:wrap;">
+              <button class="btn btn-sm ${state.gender === 'female' ? 'btn-soft' : ''}" onclick="state.gender='female';saveState();render();">Avatar Perempuan 3D</button>
+              <button class="btn btn-sm ${state.gender === 'male' ? 'btn-soft' : ''}" onclick="state.gender='male';saveState();render();">Avatar Laki-laki 3D</button>
+            </div>
+          </section>`;
+      }
+
+      if (state.tab === 'admin') {
+        main.innerHTML = `
+          <div style="display:flex;flex-direction:column;gap:20px;" class="animate-slide-up">
+            <form class="card card-pad" onsubmit="addAdminUser(event)">
+              <h1 style="font-size:20px;margin-bottom:14px;">Manajemen Pengguna (Preview HTML)</h1>
+              <div class="grid-cards-4">
+                <input id="au-name" class="input" required placeholder="Nama lengkap" />
+                <input id="au-user" class="input" required placeholder="Username" />
+                <input id="au-cls" class="input" required placeholder="Kelas / Jabatan" />
+                <select id="au-role" class="select"><option>Siswa</option><option>Calon Agen</option><option>Agen Peer Support</option><option>Guru BK</option><option>Administrator</option></select>
+              </div>
+              <div style="display:flex;align-items:center;gap:12px;margin-top:12px;">
+                <select id="au-gender" class="select" style="width:auto;"><option value="female">Karakter Perempuan</option><option value="male">Karakter Laki-laki</option></select>
+                <button class="btn btn-primary btn-sm" type="submit">Tambah Pengguna</button>
+              </div>
+            </form>
+            <section class="card" style="overflow-x:auto;">
+              <table>
+                <thead><tr><th>Pengguna</th><th>Username</th><th>Peran</th><th>Kelas / Jabatan</th><th>Status</th></tr></thead>
+                <tbody>
+                  ${state.users.map((u) => `
+                    <tr>
+                      <td><div style="display:flex;align-items:center;gap:10px;"><img src="${ASSETS[u.gender || 'female']}" alt="${esc(u.name)}" class="avatar-circle" style="width:30px;height:30px;" /><strong>${esc(u.name)}</strong></div></td>
+                      <td class="font-mono">${esc(u.username)}</td>
+                      <td>${esc(u.role)}</td>
+                      <td class="muted">${esc(u.cls)}</td>
+                      <td style="color:var(--teal-deep);font-weight:600;">${esc(u.status)}</td>
+                    </tr>`).join('')}
+                </tbody>
+              </table>
+            </section>
+          </div>`;
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>

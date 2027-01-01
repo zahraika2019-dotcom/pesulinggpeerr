@@ -1,0 +1,7 @@
+{
+  "editor.tabSize": 2,
+  "editor.formatOnSave": true,
+  "files.encoding": "utf8",
+  "liveServer.settings.root": "/public",
+  "liveServer.settings.defaultFile": "pesuling-standalone.html"
+}
